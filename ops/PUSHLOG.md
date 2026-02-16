@@ -368,3 +368,52 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Post-v1 Packaging
+
+---
+
+- Timestamp: 2026-02-16T17:21:45+02:00
+- Step: NEXUS STEP 11 — PRESETS PACK (v1.1)
+
+- Summary (1–3 bullets)
+  - Added three full-shape resale presets under `presets/` (`saas`, `clinic`, `agency`) with validator-safe contact placeholders.
+  - Added deterministic preset applier `scripts/nexus-apply-preset.js` that applies preset text, runs strict validation, and always restores the original config.
+  - Added `nexus:preset` package script and recorded execution evidence in Step 11 ops docs.
+
+- Files changed (high level)
+  - `presets/saas/site.config.ts`
+  - `presets/clinic/site.config.ts`
+  - `presets/agency/site.config.ts`
+  - `scripts/nexus-apply-preset.js`
+  - `package.json`
+  - `ops/PLAN_STEP_11_PRESETS.md`
+  - `ops/AUDIT_STEP_11_PRESETS.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:preset saas`
+  - `pnpm nexus:preset clinic`
+  - `pnpm nexus:preset agency`
+  - `git diff --name-only`
+  - `git add presets/ scripts/ package.json ops/PLAN_STEP_11_PRESETS.md ops/AUDIT_STEP_11_PRESETS.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 11 — PRESETS PACK (v1.1)"`
+  - `git status --short`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Preset runs are intentionally non-persistent by design; each successful run restores `src/config/site.config.ts` to default Omega config.
+
+- Clean-end proof
+  - Final `git status --short` required empty after commit.
+
+- Next step
+  - Add preset diff preview mode (`--dry-run`) in a future step without changing runtime scope.

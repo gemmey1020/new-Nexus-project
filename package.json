@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "nexus:validate": "node scripts/nexus-validate.js"
+    "nexus:validate": "node scripts/nexus-validate.js",
+    "nexus:preset": "node scripts/nexus-apply-preset.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
