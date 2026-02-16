@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import type { CSSProperties } from "react";
 
+import { PageTransitionShell } from "@/components/motion/reveal";
 import { siteConfig } from "@/config/site.config";
 
 import "./globals.css";
@@ -77,7 +78,7 @@ export default function RootLayout({
           color: siteConfig.theme.text.base,
         }}
       >
-        {children}
+        <PageTransitionShell>{children}</PageTransitionShell>
       </body>
     </html>
   );

@@ -165,3 +165,47 @@ Rule: Codex must append a new entry after every completed step.
 - Next step
   - STEP 7 can focus on page-to-page transition choreography (if approved) without changing route/content contracts.
 
+
+---
+
+- Timestamp: 2026-02-16T13:20:19+02:00
+- Step: NEXUS STEP 7 — PAGE TRANSITIONS (GSAP)
+
+- Summary (1–3 bullets)
+  - Added GSAP-powered route transition primitives inside `src/components/motion/reveal.tsx` only: `PageTransitionShell` and `TransitionLink`, while keeping fail-open `Reveal` behavior intact.
+  - Wired app root through `PageTransitionShell` and updated header links so in-page hashes stay plain anchors and cross-route links use transition-aware navigation.
+  - Preserved strict scope boundaries: only one `"use client"` file and GSAP usage limited to `reveal.tsx`.
+
+- Files changed (high level)
+  - `package.json`
+  - `pnpm-lock.yaml`
+  - `src/components/motion/reveal.tsx`
+  - `src/app/layout.tsx`
+  - `src/components/layout/site-header.tsx`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build` (failed once: `useSearchParams` suspense requirement)
+  - `pnpm lint` (rerun after fix)
+  - `pnpm build` (pass)
+  - `rg -n '^"use client"' src`
+  - `rg -n "from 'gsap'|from \"gsap\"|gsap\\." src`
+  - `pnpm start --port 3100`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000 --window-size=1440,900 --screenshot=/tmp/step7-home-desktop-1440.png http://localhost:3100`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000 --window-size=1440,900 --screenshot=/tmp/step7-pricing-desktop-1440.png http://localhost:3100/pricing`
+
+- Dependencies added/changed
+  - Added: `gsap@^3.14.2`
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Reduced-motion path is implemented as minimal/no-motion (exit resolves immediately, overlay stays non-animated).
+  - Video proof clips are still required for final audit handoff: `V1` (Home ↔ Pricing) and `V2` (Pricing → `/#services`).
+
+- Next step
+  - Step 8 can layer section-level motion polish only after video proof confirms transition timing/landing behavior on your target devices.
