@@ -250,3 +250,77 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Optional: add a tiny deterministic warmup heuristic (still in `reveal.tsx`) if you want first-click transition animation consistency across slower clients.
+
+---
+
+- Timestamp: 2026-02-16T14:56:17+02:00
+- Step: NEXUS STEP 9 — PRODUCTIZATION PACK (README + CONFIG GUIDE + PROOF INDEX)
+
+- Summary (1–3 bullets)
+  - Replaced scaffold README with a productized handoff document covering quickstart, deployment, structure, config-first workflow, and client guardrails.
+  - Added deterministic operations docs: `ops/CONFIG_GUIDE.md` for `site.config.ts` edits and `ops/PROOF_INDEX.md` for Step 6/7/8 artifact tracking + regeneration commands.
+  - Preserved runtime integrity: docs-only changes, no route/dependency/client-boundary changes.
+
+- Files changed (high level)
+  - `README.md`
+  - `ops/CONFIG_GUIDE.md`
+  - `ops/PROOF_INDEX.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git diff --stat -- README.md ops/CONFIG_GUIDE.md ops/PROOF_INDEX.md ops/PUSHLOG.md` (Step 9 scoped stat baseline)
+  - `pnpm lint`
+  - `pnpm build`
+  - `rg -n '^"use client"' src`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Scoped baseline gate was used because the worktree already contained unrelated non-doc changes before Step 9 started.
+
+- Next step
+  - Step 10 can add a lightweight resale onboarding script/checklist if you want one-command client setup validation.
+
+---
+
+- Timestamp: 2026-02-16T15:52:26+02:00
+- Step: NEXUS STEP 10 — ACTIVATION PROTOCOL (STRICT)
+
+- Summary (1–3 bullets)
+  - Added deterministic resale validation CLI at `scripts/nexus-validate.js` and wired `pnpm nexus:validate` in `package.json`.
+  - Implemented Strict Mode A checks for config integrity, motion sanity, drift scanning, and client-boundary enforcement with hard exit codes.
+  - Kept runtime untouched: no `src/` edits in Step 10, no dependencies added.
+
+- Files changed (high level)
+  - `scripts/nexus-validate.js`
+  - `package.json`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm nexus:validate` (exit 1)
+  - `pnpm lint` (failed on validator script import rule)
+  - `pnpm build` (pass)
+  - `pnpm lint` (pass after shebang-compatible eslint header adjustment)
+  - `pnpm build` (pass)
+  - `pnpm nexus:validate` (exit 1, final validation result)
+  - `git diff --name-only` (runtime-impact check)
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Validator currently exits `1` (`RESULT: NOT SAFE FOR RESALE`) due strict checks failing on WhatsApp format and drift email-pattern matches in component import lines.
+
+- Next step
+  - Calibrate drift email regex or exclusion policy for alias imports if you want Strict Mode A to avoid false positives while keeping resale safety guarantees.

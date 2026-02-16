@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Omega Nexus Template
 
-## Getting Started
+Omega Nexus is a config-first, multi-page Next.js template designed for productized client delivery. It ships with two public routes (`/` and `/pricing`), tokenized visuals, route-aware navigation, and proof-gated engineering workflow.
 
-First, run the development server:
+## Quickstart
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Local default: `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Quality gates:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm lint
+pnpm build
+pnpm start --port 3100
+```
 
-## Learn More
+Production preview URL: `http://localhost:3100`
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Vercel
+1. Import this repository into Vercel.
+2. Keep defaults for a standard Next.js App Router build.
+3. Deploy from the main branch.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Generic Node host
 
-## Deploy on Vercel
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start --port 3100
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+src/
+  app/
+    page.tsx            # Home route
+    pricing/page.tsx    # Pricing route
+    layout.tsx          # Global token/CSS-var wiring + transition shell
+  components/
+    layout/             # Header/footer
+    motion/             # Reveal + page transition primitives
+    sections/           # Hero/services/testimonials/trust/pricing/cta blocks
+    ui/                 # Buttons/cards
+  config/
+    site.config.ts      # Single source of truth for copy/tokens/routes/motion
+  lib/
+    whatsapp.ts         # WhatsApp URL builder
+ops/
+  CONFIG_GUIDE.md       # Safe edit guide for site config
+  PROOF_INDEX.md        # Artifact index + regeneration commands
+  PUSHLOG.md            # Step-by-step engineering log
+```
+
+## Config-First Workflow
+
+All business-facing customization happens in `src/config/site.config.ts`:
+- brand metadata
+- theme tokens (text/surface/border/overlay)
+- routes/pages and nav behavior
+- section copy/content
+- contact details
+- motion transition flags
+
+Do not hardcode copy, contact data, or colors in components when using this template for resale/customization.
+
+## Client Handoff Checklist
+
+## What to customize
+- `brand`: name, tagline, description, legal line
+- `contact`: WhatsApp number/labels, email, address
+- `theme`: color tokens and overlay values
+- `pages` and `nav.items`: route links + home-section anchors
+- `sections`: hero/services/testimonials/trust/cta/pricing content
+- `motion.transitions`: `enabled` and `durationMs`
+- `footer.capacityNote`
+
+## What not to touch (unless scoped engineering task)
+- `src/components/motion/reveal.tsx` transition internals
+- CSS variable names in `src/app/layout.tsx`
+- route/anchor coupling between `site.config.ts` section IDs and header resolver
+- App Router route structure (`src/app/page.tsx`, `src/app/pricing/page.tsx`) when doing copy-only handoff work
+
+## Related Ops Docs
+
+- `ops/CONFIG_GUIDE.md`
+- `ops/PROOF_INDEX.md`
+- `ops/PUSHLOG.md`
