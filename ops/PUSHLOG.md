@@ -417,3 +417,48 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Add preset diff preview mode (`--dry-run`) in a future step without changing runtime scope.
+
+---
+
+- Timestamp: 2026-02-16T19:58:21+02:00
+- Step: NEXUS STEP 12 — PRESET DRY-RUN (v1.2)
+
+- Summary (1–3 bullets)
+  - Added `NEXUS_CONFIG_PATH` override to `scripts/nexus-validate.js` so validation can target alternate config files without runtime writes.
+  - Extended `scripts/nexus-apply-preset.js` with `--dry-run` mode for deterministic preset preview (hashes, line counts, changed line count, first differing lines) plus validator execution against preset path.
+  - Preserved normal apply+restore behavior and confirmed dry-run is zero-touch for `src/config/site.config.ts`.
+
+- Files changed (high level)
+  - `scripts/nexus-validate.js`
+  - `scripts/nexus-apply-preset.js`
+  - `ops/PLAN_STEP_12_PRESET_DRY_RUN.md`
+  - `ops/AUDIT_STEP_12_PRESET_DRY_RUN.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:preset saas --dry-run`
+  - `pnpm nexus:preset clinic --dry-run`
+  - `pnpm nexus:preset agency --dry-run`
+  - `pnpm nexus:preset saas`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `git add scripts/ ops/`
+  - `git commit -m "NEXUS STEP 12 — PRESET DRY-RUN (v1.2)"`
+  - `git status --short`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Local owner files under `ops/pointers/` were ignored via local git exclude to keep Step 12 commit scoped.
+
+- Next step
+  - Add optional `--json` output to dry-run summary for CI ingestion in a future non-runtime step.

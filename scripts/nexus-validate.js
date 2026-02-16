@@ -8,7 +8,9 @@ const vm = require("node:vm");
 const ts = require("typescript");
 
 const projectRoot = process.cwd();
-const configFilePath = path.join(projectRoot, "src", "config", "site.config.ts");
+const configFilePath =
+  process.env.NEXUS_CONFIG_PATH ??
+  path.join(projectRoot, "src", "config", "site.config.ts");
 const componentsDir = path.join(projectRoot, "src", "components");
 const srcDir = path.join(projectRoot, "src");
 const allowedClientFile = path.normalize(
