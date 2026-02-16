@@ -462,3 +462,48 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Add optional `--json` output to dry-run summary for CI ingestion in a future non-runtime step.
+
+---
+
+- Timestamp: 2026-02-16T21:03:23+02:00
+- Step: NEXUS STEP 13 — PRESET DRY-RUN JSON OUTPUT (v1.3)
+
+- Summary (1–3 bullets)
+  - Extended `scripts/nexus-apply-preset.js` with `--json` mode restricted to `--dry-run` so CI can parse deterministic machine-readable dry-run output.
+  - Implemented single-line JSON payload output with stable key order, deterministic repo-relative paths, hash/line/diff preview, and validator outcome (`exitCode` + `ok`).
+  - Preserved existing behaviors: human dry-run output unchanged and normal apply->validate->restore flow unchanged.
+
+- Files changed (high level)
+  - `scripts/nexus-apply-preset.js`
+  - `ops/PLAN_STEP_13_PRESET_DRY_RUN_JSON.md`
+  - `ops/AUDIT_STEP_13_PRESET_DRY_RUN_JSON.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:preset saas --dry-run --json`
+  - `pnpm nexus:preset clinic --dry-run --json`
+  - `pnpm nexus:preset agency --dry-run --json`
+  - `git status --short src/config/site.config.ts`
+  - `pnpm nexus:preset saas --dry-run --json > /tmp/nexus-step13.json`
+  - `node -e "const fs=require('fs');const s=fs.readFileSync('/tmp/nexus-step13.json','utf8');JSON.parse(s); if (s.split('\\n').filter(Boolean).length!==1) process.exit(2);"`
+  - `git diff --name-only`
+  - `git add scripts/nexus-apply-preset.js ops/PLAN_STEP_13_PRESET_DRY_RUN_JSON.md ops/AUDIT_STEP_13_PRESET_DRY_RUN_JSON.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 13 — DRY-RUN JSON OUTPUT (v1.3)"`
+  - `git status --short`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - JSON mode intentionally suppresses validator output and emits exactly one JSON line for parser stability.
+
+- Next step
+  - Step 14 can add optional `--json-pretty` for human inspection while keeping current one-line JSON as CI default.

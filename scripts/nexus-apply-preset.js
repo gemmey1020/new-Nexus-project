@@ -15,9 +15,16 @@ let originalConfigText = null;
 let restored = false;
 let targetWasOverwritten = false;
 
+function toRepoRelative(filePath) {
+  return path.relative(projectRoot, filePath).split(path.sep).join("/");
+}
+
 function parseCliArguments(args) {
   let presetName = null;
   let dryRun = false;
+  let json = false;
+  let invalidFlag = null;
+  let tooManyPositionals = false;
 
   for (const arg of args) {
     if (arg === "--dry-run") {
@@ -25,22 +32,31 @@ function parseCliArguments(args) {
       continue;
     }
 
+    if (arg === "--json") {
+      json = true;
+      continue;
+    }
+
     if (arg.startsWith("--")) {
-      return { presetName: null, dryRun, isValid: false };
+      invalidFlag = arg;
+      continue;
     }
 
     if (presetName !== null) {
-      return { presetName: null, dryRun, isValid: false };
+      tooManyPositionals = true;
+      continue;
     }
 
     presetName = arg;
   }
 
-  if (!presetName || !allowedPresets.has(presetName)) {
-    return { presetName: null, dryRun, isValid: false };
-  }
-
-  return { presetName, dryRun, isValid: true };
+  return {
+    presetName,
+    dryRun,
+    json,
+    invalidFlag,
+    tooManyPositionals,
+  };
 }
 
 function restoreOriginalConfig(contextLabel) {
@@ -55,12 +71,13 @@ function restoreOriginalConfig(contextLabel) {
 
 function failWithUsage() {
   console.error(
-    "Usage: node scripts/nexus-apply-preset.js <presetName> [--dry-run]",
+    "Usage: node scripts/nexus-apply-preset.js <presetName> [--dry-run] [--json]",
   );
   console.error(
-    "   or: node scripts/nexus-apply-preset.js [--dry-run] <presetName>",
+    "   or: node scripts/nexus-apply-preset.js [--dry-run] [--json] <presetName>",
   );
   console.error("Allowed presetName values: saas | clinic | agency");
+  console.error("Note: --json is only valid when used with --dry-run");
   process.exit(1);
 }
 
@@ -69,8 +86,8 @@ function sha256(input) {
 }
 
 function lineDiff(originalText, presetText) {
-  const originalLines = originalText.split(/\r?\n/);
-  const presetLines = presetText.split(/\r?\n/);
+  const originalLines = originalText.split("\n");
+  const presetLines = presetText.split("\n");
   const maxLines = Math.max(originalLines.length, presetLines.length);
   const differingLineNumbers = [];
 
@@ -88,13 +105,104 @@ function lineDiff(originalText, presetText) {
   };
 }
 
+function buildJsonPayload({
+  presetName,
+  presetPath,
+  originalText,
+  presetText,
+  validationExitCode,
+  validationOk,
+  errorMessage,
+}) {
+  const summary = lineDiff(originalText, presetText);
+
+  const payload = {
+    mode: "dry-run",
+    preset: presetName,
+    presetPath: toRepoRelative(presetPath),
+    targetPath: toRepoRelative(targetConfigPath),
+    sha256: {
+      original: sha256(originalText),
+      preset: sha256(presetText),
+    },
+    lines: {
+      original: summary.originalLineCount,
+      preset: summary.presetLineCount,
+    },
+    diff: {
+      changedLinesCount: summary.changedLinesCount,
+      firstDifferingLines: summary.differingLineNumbers.slice(0, 30),
+    },
+    validate: {
+      exitCode: validationExitCode,
+      ok: validationOk,
+    },
+  };
+
+  if (errorMessage) {
+    payload.error = errorMessage;
+  }
+
+  return payload;
+}
+
+function writeJsonLine(payload, overwriteIfPossible = false) {
+  const jsonLine = `${JSON.stringify(payload)}\n`;
+
+  if (overwriteIfPossible) {
+    try {
+      fs.ftruncateSync(1, 0);
+      fs.writeSync(1, jsonLine, 0, "utf8");
+      return;
+    } catch {
+      // If stdout is a pipe/tty and cannot be truncated, fall back safely.
+    }
+  }
+
+  process.stdout.write(jsonLine);
+}
+
 const parsedArgs = parseCliArguments(cliArgs);
-if (!parsedArgs.isValid) {
+const { presetName, dryRun, json, invalidFlag, tooManyPositionals } = parsedArgs;
+
+if (json && !dryRun) {
   failWithUsage();
 }
 
-const { presetName, dryRun } = parsedArgs;
-const presetPath = path.join(projectRoot, "presets", presetName, "site.config.ts");
+if (invalidFlag || tooManyPositionals) {
+  failWithUsage();
+}
+
+const isPresetValid = Boolean(presetName) && allowedPresets.has(presetName);
+const presetPath = presetName
+  ? path.join(projectRoot, "presets", presetName, "site.config.ts")
+  : null;
+
+if (!isPresetValid) {
+  if (dryRun && json) {
+    let originalText = "";
+    try {
+      originalText = fs.readFileSync(targetConfigPath, "utf8");
+    } catch {
+      originalText = "";
+    }
+
+    const payload = buildJsonPayload({
+      presetName: presetName ?? "invalid",
+      presetPath:
+        presetPath ?? path.join(projectRoot, "presets", "invalid", "site.config.ts"),
+      originalText,
+      presetText: "",
+      validationExitCode: 1,
+      validationOk: false,
+      errorMessage: "Preset not found",
+    });
+    writeJsonLine(payload, true);
+    process.exit(1);
+  }
+
+  failWithUsage();
+}
 
 let exitCode = 0;
 
@@ -113,14 +221,67 @@ process.on("SIGINT", onSignal);
 process.on("SIGTERM", onSignal);
 
 try {
+  originalConfigText = fs.readFileSync(targetConfigPath, "utf8");
+
   if (!fs.existsSync(presetPath)) {
-    throw new Error(
-      `Preset file not found: ${path.relative(projectRoot, presetPath)}`,
-    );
+    if (dryRun && json) {
+      const payload = buildJsonPayload({
+        presetName,
+        presetPath,
+        originalText: originalConfigText,
+        presetText: "",
+        validationExitCode: 1,
+        validationOk: false,
+        errorMessage: "Preset not found",
+      });
+      writeJsonLine(payload, true);
+      process.exit(1);
+    }
+
+    throw new Error(`Preset file not found: ${toRepoRelative(presetPath)}`);
   }
 
-  originalConfigText = fs.readFileSync(targetConfigPath, "utf8");
   const presetText = fs.readFileSync(presetPath, "utf8");
+
+  if (dryRun && json) {
+    let validationExitCode = 1;
+    let validationOk = false;
+    let errorMessage;
+
+    const validation = spawnSync(process.execPath, ["scripts/nexus-validate.js"], {
+      cwd: projectRoot,
+      stdio: "pipe",
+      env: {
+        ...process.env,
+        NEXUS_CONFIG_PATH: presetPath,
+      },
+    });
+
+    if (validation.error) {
+      errorMessage = "Validator spawn error";
+    } else if (validation.signal) {
+      errorMessage = `Validator terminated by signal ${validation.signal}`;
+    } else {
+      validationExitCode = typeof validation.status === "number" ? validation.status : 1;
+      validationOk = validationExitCode === 0;
+      if (!validationOk) {
+        errorMessage = "Validation failed";
+      }
+    }
+
+    const payload = buildJsonPayload({
+      presetName,
+      presetPath,
+      originalText: originalConfigText,
+      presetText,
+      validationExitCode,
+      validationOk,
+      errorMessage,
+    });
+
+    writeJsonLine(payload, true);
+    process.exit(validationOk ? 0 : 1);
+  }
 
   if (dryRun) {
     const summary = lineDiff(originalConfigText, presetText);
