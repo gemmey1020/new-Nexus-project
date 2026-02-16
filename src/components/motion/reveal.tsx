@@ -1,12 +1,14 @@
 "use client";
 
-import { gsap } from "gsap";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { useCallback, useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
+
+const DEFAULT_TRANSITIONS_ENABLED = true;
+const DEFAULT_TRANSITION_DURATION_MS = 320;
 
 type RevealProps = {
   children: ReactNode;
@@ -15,41 +17,79 @@ type RevealProps = {
   offsetY?: number;
 };
 
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  offsetY = 20,
-}: RevealProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const translateY = prefersReducedMotion ? 0 : offsetY;
-
-  return (
-    <motion.div
-      className={cn(className)}
-      initial={false}
-      style={translateY ? { y: translateY } : undefined}
-      whileInView={translateY ? { y: 0 } : undefined}
-      viewport={translateY ? { once: true, amount: 0.25 } : undefined}
-      transition={
-        translateY
-          ? {
-              duration: 0.6,
-              delay,
-              ease: [0.22, 1, 0.36, 1],
-            }
-          : undefined
-      }
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 type ExitTransitionHandler = () => Promise<void>;
+
+type GsapTarget = object | string | null;
+type GsapVars = Record<string, unknown>;
+
+type GsapRuntime = {
+  to: (target: GsapTarget, vars: GsapVars) => unknown;
+  set: (target: GsapTarget, vars: GsapVars) => unknown;
+  killTweensOf: (target: GsapTarget) => void;
+};
 
 let exitTransitionHandler: ExitTransitionHandler | null = null;
 let pendingHashTarget: string | null = null;
+let gsapApi: GsapRuntime | null = null;
+let gsapPromise: Promise<GsapRuntime | null> | null = null;
+let gsapLoadFailed = false;
+
+function isGsapRuntime(value: unknown): value is GsapRuntime {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const maybeGsap = value as Partial<GsapRuntime>;
+  return (
+    typeof maybeGsap.to === "function" &&
+    typeof maybeGsap.set === "function" &&
+    typeof maybeGsap.killTweensOf === "function"
+  );
+}
+
+function getCachedGsap(): GsapRuntime | null {
+  return gsapApi;
+}
+
+async function getGsap(): Promise<GsapRuntime | null> {
+  if (gsapApi) {
+    return gsapApi;
+  }
+
+  if (gsapLoadFailed) {
+    return null;
+  }
+
+  if (gsapPromise) {
+    return gsapPromise;
+  }
+
+  gsapPromise = (async () => {
+    try {
+      const gsapModule = await import("gsap");
+      const direct = (gsapModule as { gsap?: unknown }).gsap;
+      const moduleDefault = (gsapModule as { default?: unknown }).default;
+      const nestedDefault =
+        (moduleDefault as { gsap?: unknown } | undefined)?.gsap;
+      const candidate = direct ?? nestedDefault ?? moduleDefault;
+
+      if (isGsapRuntime(candidate)) {
+        gsapApi = candidate;
+        return gsapApi;
+      }
+
+      gsapLoadFailed = true;
+      return null;
+    } catch {
+      gsapLoadFailed = true;
+      return null;
+    } finally {
+      gsapPromise = null;
+    }
+  })();
+
+  return gsapPromise;
+}
 
 function registerExitTransitionHandler(
   handler: ExitTransitionHandler | null,
@@ -74,6 +114,49 @@ function consumePendingHashTarget(): string | null {
   pendingHashTarget = null;
 
   return hashTarget;
+}
+
+function readRootCssVar(varName: string): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const value = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue(varName)
+    .trim();
+
+  return value || null;
+}
+
+function transitionsEnabled(): boolean {
+  const value = readRootCssVar("--nexus-motion-transitions-enabled");
+
+  if (value === "1") {
+    return true;
+  }
+
+  if (value === "0") {
+    return false;
+  }
+
+  return DEFAULT_TRANSITIONS_ENABLED;
+}
+
+function transitionDurationSec(): number {
+  const rawDuration = readRootCssVar("--nexus-motion-transition-duration-ms");
+  const parsedDuration = rawDuration ? Number(rawDuration) : NaN;
+
+  if (!Number.isFinite(parsedDuration) || parsedDuration < 0) {
+    return DEFAULT_TRANSITION_DURATION_MS / 1000;
+  }
+
+  return parsedDuration / 1000;
+}
+
+function hideOverlay(overlay: HTMLDivElement): void {
+  overlay.style.opacity = "0";
+  overlay.style.visibility = "hidden";
 }
 
 function parseInternalUrl(href: string): URL | null {
@@ -155,6 +238,37 @@ function scrollToPendingHashTarget(hashTarget: string): void {
   window.requestAnimationFrame(attemptScroll);
 }
 
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  offsetY = 20,
+}: RevealProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const translateY = prefersReducedMotion ? 0 : offsetY;
+
+  return (
+    <motion.div
+      className={cn(className)}
+      initial={false}
+      style={translateY ? { y: translateY } : undefined}
+      whileInView={translateY ? { y: 0 } : undefined}
+      viewport={translateY ? { once: true, amount: 0.25 } : undefined}
+      transition={
+        translateY
+          ? {
+              duration: 0.6,
+              delay,
+              ease: [0.22, 1, 0.36, 1],
+            }
+          : undefined
+      }
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 type PageTransitionShellProps = {
   children: ReactNode;
 };
@@ -165,18 +279,30 @@ export function PageTransitionShell({ children }: PageTransitionShellProps) {
   const prefersReducedMotion = useReducedMotion();
   const pathname = usePathname();
 
-  const runExit = useCallback((): Promise<void> => {
+  const runExit = useCallback(async (): Promise<void> => {
     const overlay = overlayRef.current;
-    if (!overlay || prefersReducedMotion) {
-      return Promise.resolve();
+    if (!overlay) {
+      return;
+    }
+
+    if (prefersReducedMotion || !transitionsEnabled()) {
+      hideOverlay(overlay);
+      return;
+    }
+
+    const gsap = getCachedGsap();
+    if (!gsap) {
+      void getGsap();
+      hideOverlay(overlay);
+      return;
     }
 
     gsap.killTweensOf(overlay);
 
-    return new Promise((resolve) => {
+    await new Promise<void>((resolve) => {
       gsap.to(overlay, {
         autoAlpha: 1,
-        duration: 0.32,
+        duration: transitionDurationSec(),
         ease: "power2.out",
         onComplete: resolve,
       });
@@ -192,38 +318,55 @@ export function PageTransitionShell({ children }: PageTransitionShellProps) {
   }, [runExit]);
 
   useEffect(() => {
+    if (prefersReducedMotion || !transitionsEnabled()) {
+      return;
+    }
+
+    void getGsap();
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay) {
       return;
     }
 
-    gsap.killTweensOf(overlay);
+    const consumeAndScrollHashTarget = () => {
+      const hashTarget = consumePendingHashTarget();
+      if (hashTarget) {
+        scrollToPendingHashTarget(hashTarget);
+      }
+    };
 
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
-      gsap.set(overlay, { autoAlpha: 0 });
-
-      const initialHashTarget = consumePendingHashTarget();
-      if (initialHashTarget) {
-        scrollToPendingHashTarget(initialHashTarget);
-      }
+      hideOverlay(overlay);
+      consumeAndScrollHashTarget();
       return;
     }
 
-    if (prefersReducedMotion) {
-      gsap.set(overlay, { autoAlpha: 0 });
-    } else {
-      gsap.to(overlay, {
-        autoAlpha: 0,
-        duration: 0.3,
-        ease: "power2.out",
-      });
+    if (prefersReducedMotion || !transitionsEnabled()) {
+      hideOverlay(overlay);
+      consumeAndScrollHashTarget();
+      return;
     }
 
-    const hashTarget = consumePendingHashTarget();
-    if (hashTarget) {
-      scrollToPendingHashTarget(hashTarget);
+    const gsap = getCachedGsap();
+    if (!gsap) {
+      void getGsap();
+      hideOverlay(overlay);
+      consumeAndScrollHashTarget();
+      return;
     }
+
+    gsap.killTweensOf(overlay);
+    gsap.to(overlay, {
+      autoAlpha: 0,
+      duration: transitionDurationSec(),
+      ease: "power2.out",
+    });
+
+    consumeAndScrollHashTarget();
   }, [prefersReducedMotion, pathname]);
 
   return (
@@ -235,6 +378,7 @@ export function PageTransitionShell({ children }: PageTransitionShellProps) {
         className="pointer-events-none fixed inset-0 z-[70]"
         style={{
           opacity: 0,
+          visibility: "hidden",
           backgroundColor: "var(--nexus-bg)",
           backgroundImage:
             "linear-gradient(135deg, var(--nexus-overlay-gradient-start), var(--nexus-overlay-gradient-middle), var(--nexus-overlay-gradient-end))",
@@ -277,6 +421,12 @@ export function TransitionLink({
 
       event.preventDefault();
       setPendingHashTarget(parsedUrl ? parseHashTarget(parsedUrl) : null);
+
+      if (!transitionsEnabled() || !getCachedGsap()) {
+        void getGsap();
+        router.push(href);
+        return;
+      }
 
       await runExitTransition();
       router.push(href);

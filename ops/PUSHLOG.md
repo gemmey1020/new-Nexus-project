@@ -209,3 +209,44 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 8 can layer section-level motion polish only after video proof confirms transition timing/landing behavior on your target devices.
+
+---
+
+- Timestamp: 2026-02-16T14:00:38+02:00
+- Step: NEXUS STEP 8 — TRANSITIONS HARDENING (CONFIG + LAZY-LOAD)
+
+- Summary (1–3 bullets)
+  - Added config-controlled transition settings (`enabled`, `durationMs`) in `site.config.ts` and exposed them to the client runtime via root CSS variables.
+  - Reworked page-transition motion in `reveal.tsx` to lazy-load GSAP with cached dynamic import and fail-open behavior when transitions are disabled, reduced-motion is active, or GSAP is unavailable.
+  - Preserved Step 5/6/7 constraints: only `reveal.tsx` is client, no new deps/routes, hash links on home remain instant, and cross-route hash landing remains reliable.
+
+- Files changed (high level)
+  - `src/config/site.config.ts`
+  - `src/app/layout.tsx`
+  - `src/components/motion/reveal.tsx`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build`
+  - `rg -n '^"use client"' src`
+  - `rg -n 'import\s+\{\s*gsap\s*\}\s+from\s+"gsap"|from\s+"gsap"' src` (expected no matches)
+  - `rg -n 'import\("gsap"\)' src`
+  - `pnpm start --port 3100`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000 --window-size=1440,900 --screenshot=/tmp/step8-home-desktop-1440.png http://localhost:3100/`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000 --window-size=1440,900 --screenshot=/tmp/step8-pricing-desktop-1440.png http://localhost:3100/pricing`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Transition exit path is intentionally non-blocking when GSAP is not yet cached or fails to load; navigation proceeds immediately by design.
+  - Overlay visuals remain CSS-token driven only and keep dark-canvas/readability constraints intact.
+
+- Next step
+  - Optional: add a tiny deterministic warmup heuristic (still in `reveal.tsx`) if you want first-click transition animation consistency across slower clients.

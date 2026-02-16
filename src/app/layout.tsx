@@ -59,6 +59,11 @@ export default function RootLayout({
     "--nexus-overlay-card-outline-opacity":
       siteConfig.theme.overlay.cardOutlineOpacity,
     "--nexus-overlay-inset-highlight": siteConfig.theme.overlay.insetHighlight,
+    "--nexus-motion-transitions-enabled":
+      siteConfig.motion.transitions.enabled ? "1" : "0",
+    "--nexus-motion-transition-duration-ms": String(
+      siteConfig.motion.transitions.durationMs,
+    ),
     "--nexus-focus-offset": siteConfig.theme.bg,
   };
 

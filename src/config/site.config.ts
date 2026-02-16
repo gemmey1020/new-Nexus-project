@@ -96,6 +96,15 @@ export type ThemeOverlayTokens = {
   insetHighlight: string;
 };
 
+export type MotionTransitionsConfig = {
+  enabled: boolean;
+  durationMs: number;
+};
+
+export type MotionConfig = {
+  transitions: MotionTransitionsConfig;
+};
+
 export type PricingHeroConfig = {
   id: string;
   eyebrow: string;
@@ -141,6 +150,7 @@ export type SiteConfig = {
     border: ThemeBorderTokens;
     overlay: ThemeOverlayTokens;
   };
+  motion: MotionConfig;
   contact: {
     whatsappNumber: string;
     whatsappLabel: string;
@@ -251,6 +261,12 @@ export const siteConfig: SiteConfig = {
       cardGlowOpacity: "0.36",
       cardOutlineOpacity: "1",
       insetHighlight: "rgba(255, 255, 255, 0.08)",
+    },
+  },
+  motion: {
+    transitions: {
+      enabled: true,
+      durationMs: 320,
     },
   },
   contact: {
