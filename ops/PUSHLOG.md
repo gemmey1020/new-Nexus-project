@@ -120,3 +120,48 @@ Rule: Codex must append a new entry after every completed step.
 - Next step
   - Gemini proof run for S1–S5 and V1–V2 using the generated screenshot/video checklist.
 
+
+---
+
+- Timestamp: 2026-02-16T12:37:30+02:00
+- Step: NEXUS STEP 6 — MULTI-PAGE FOUNDATION (HOME + /PRICING) + ROUTED NAV + PROOF GATES
+
+- Summary (1–3 bullets)
+  - Added config-driven `/pricing` page and a server-side pricing teaser section that renders tier placeholders from `site.config.ts`.
+  - Introduced typed page map + route-aware nav model (`page` and `homeSection`) and updated header link resolution for cross-route anchors.
+  - Preserved Step 5 guarantees: tokenized visuals, fail-open reveal behavior, dark canvas, and client boundary (Reveal-only).
+
+- Files changed (high level)
+  - `src/config/site.config.ts`
+  - `src/components/layout/site-header.tsx`
+  - `src/app/page.tsx`
+  - `src/components/sections/pricing-teaser-section.tsx`
+  - `src/app/pricing/page.tsx`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm start --port 3100`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=12000 --window-size=1440,900 --screenshot=/tmp/step6-home-desktop-1440.png http://localhost:3100/`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=12000 --window-size=390,844 --screenshot=/tmp/step6-home-mobile-390.png http://localhost:3100/`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=12000 --window-size=1440,900 --screenshot=/tmp/step6-pricing-desktop-1440.png http://localhost:3100/pricing`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=12000 --window-size=390,844 --screenshot=/tmp/step6-pricing-mobile-390.png http://localhost:3100/pricing`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000 --dump-dom http://localhost:3100/ > /tmp/step6-home-dom.html`
+  - `rg -o 'style="opacity:0;transform:translateY\(20px\)"' /tmp/step6-home-dom.html | wc -l`
+  - `rg -n '^"use client"' src`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - None identified for this step; routing, rendering, and proof gates passed on production start server.
+
+- Next step
+  - STEP 7 can focus on page-to-page transition choreography (if approved) without changing route/content contracts.
+

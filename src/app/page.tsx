@@ -56,7 +56,10 @@ export default function Home() {
       <SiteHeader
         brandName={siteConfig.brand.name}
         brandTagline={siteConfig.brand.tagline}
-        homeHref={`#${siteConfig.sections.hero.id}`}
+        homePath={siteConfig.pages.home.path}
+        currentPath={siteConfig.pages.home.path}
+        pages={siteConfig.pages}
+        sectionIds={siteConfig.sections.ids}
         navItems={siteConfig.nav.items}
         ctaHref={whatsappHref}
         ctaText={siteConfig.sections.cta.buttonText}

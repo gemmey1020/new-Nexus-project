@@ -1,7 +1,10 @@
-export type NavItem = {
-  label: string;
-  href: string;
+export type PageKey = "home" | "pricing";
+
+export type PageConfig = {
+  path: string;
 };
+
+export type SitePages = Record<PageKey, PageConfig>;
 
 export type ServiceIconName =
   | "ShieldCheck"
@@ -44,6 +47,20 @@ export type SectionIds = {
   contact: string;
 };
 
+export type HomeSectionKey = Exclude<keyof SectionIds, "home">;
+
+export type NavItem =
+  | {
+      label: string;
+      type: "page";
+      page: PageKey;
+    }
+  | {
+      label: string;
+      type: "homeSection";
+      section: HomeSectionKey;
+    };
+
 export type ThemeTextTokens = {
   base: string;
   heading: string;
@@ -79,6 +96,33 @@ export type ThemeOverlayTokens = {
   insetHighlight: string;
 };
 
+export type PricingHeroConfig = {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  supportingText: string;
+  primaryButtonText: string;
+  primaryButtonAriaLabel: string;
+  primaryButtonMessageTemplate: string;
+  secondaryButtonText: string;
+  secondaryButtonHref: string;
+};
+
+export type PricingTierItem = {
+  name: string;
+  priceLabel: string;
+  summary: string;
+  badge?: string;
+  features: string[];
+};
+
+export type PricingTeaserConfig = {
+  id: string;
+  title: string;
+  description: string;
+  tiers: PricingTierItem[];
+};
+
 export type SiteConfig = {
   brand: {
     name: string;
@@ -86,6 +130,7 @@ export type SiteConfig = {
     description: string;
     legalNotice: string;
   };
+  pages: SitePages;
   theme: {
     primary: string;
     accent: string;
@@ -136,10 +181,20 @@ export type SiteConfig = {
       logos?: TrustLogoItem[];
     };
     cta: CtaConfig;
+    pricing: {
+      hero: PricingHeroConfig;
+      teaser: PricingTeaserConfig;
+      cta: CtaConfig;
+    };
   };
   footer: {
     capacityNote: string;
   };
+};
+
+const pages: SitePages = {
+  home: { path: "/" },
+  pricing: { path: "/pricing" },
 };
 
 const sectionIds: SectionIds = {
@@ -150,6 +205,8 @@ const sectionIds: SectionIds = {
   contact: "contact",
 };
 
+const pricingTeaserId = "pricing-teaser";
+
 export const siteConfig: SiteConfig = {
   brand: {
     name: "Omega Nexus",
@@ -158,6 +215,7 @@ export const siteConfig: SiteConfig = {
       "Config-first Next.js landing template with Omega signature visuals and conversion-focused sections.",
     legalNotice: "{year} Omega Nexus. Built with the Omega workflow.",
   },
+  pages,
   theme: {
     primary: "#38bdf8",
     accent: "#22d3ee",
@@ -205,11 +263,12 @@ export const siteConfig: SiteConfig = {
   },
   nav: {
     items: [
-      { label: "Home", href: `#${sectionIds.home}` },
-      { label: "Services", href: `#${sectionIds.services}` },
-      { label: "Testimonials", href: `#${sectionIds.testimonials}` },
-      { label: "Trust", href: `#${sectionIds.trust}` },
-      { label: "Contact", href: `#${sectionIds.contact}` },
+      { label: "Home", type: "page", page: "home" },
+      { label: "Pricing", type: "page", page: "pricing" },
+      { label: "Services", type: "homeSection", section: "services" },
+      { label: "Testimonials", type: "homeSection", section: "testimonials" },
+      { label: "Trust", type: "homeSection", section: "trust" },
+      { label: "Contact", type: "homeSection", section: "contact" },
     ],
   },
   sections: {
@@ -306,6 +365,72 @@ export const siteConfig: SiteConfig = {
       buttonText: "Start on WhatsApp",
       messageTemplate:
         "Hi Omega, I want to customize the Omega Nexus landing template for my business.",
+    },
+    pricing: {
+      hero: {
+        id: "pricing-hero",
+        eyebrow: "Config-driven offer structure",
+        headline: "Preview pricing tiers before your custom rollout.",
+        supportingText:
+          "Use this page to present baseline packages, then finalize scope in WhatsApp using your exact delivery requirements.",
+        primaryButtonText: "Discuss your pricing fit",
+        primaryButtonAriaLabel: "Open WhatsApp to discuss pricing options",
+        primaryButtonMessageTemplate:
+          "Hi Omega, I want to discuss pricing options for the Omega Nexus template.",
+        secondaryButtonText: "View tier teaser",
+        secondaryButtonHref: `#${pricingTeaserId}`,
+      },
+      teaser: {
+        id: pricingTeaserId,
+        title: "Pricing teaser tiers",
+        description:
+          "These are placeholder tier structures you can edit in config before publishing your final offer.",
+        tiers: [
+          {
+            name: "Starter",
+            priceLabel: "$600 base",
+            summary: "Best for teams launching a single-page presence quickly.",
+            badge: "Entry",
+            features: [
+              "Config setup and brand adaptation",
+              "One revision round",
+              "Production build handoff",
+            ],
+          },
+          {
+            name: "Growth",
+            priceLabel: "$1,200 base",
+            summary: "Adds tighter conversion structure and deeper content mapping.",
+            badge: "Popular",
+            features: [
+              "Everything in Starter",
+              "Additional section optimization",
+              "Two revision rounds",
+            ],
+          },
+          {
+            name: "Scale",
+            priceLabel: "Custom quote",
+            summary:
+              "For teams needing expanded pages, tailored flows, or advanced proof packs.",
+            badge: "Custom",
+            features: [
+              "Everything in Growth",
+              "Multi-page expansion planning",
+              "Priority delivery window",
+            ],
+          },
+        ],
+      },
+      cta: {
+        id: "pricing-contact",
+        headline: "Need exact pricing for your scope?",
+        description:
+          "Send your timeline and requirements, and we will reply with the clearest package recommendation.",
+        buttonText: "Request pricing on WhatsApp",
+        messageTemplate:
+          "Hi Omega, I want an exact quote for my Omega Nexus project scope.",
+      },
     },
   },
   footer: {
