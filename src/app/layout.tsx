@@ -26,9 +26,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      style={{ backgroundColor: siteConfig.theme.bg, colorScheme: "dark" }}
+    >
       <body
         className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} bg-background font-sans antialiased`}
+        style={{
+          backgroundColor: siteConfig.theme.bg,
+          color: "var(--foreground)",
+        }}
       >
         {children}
       </body>
