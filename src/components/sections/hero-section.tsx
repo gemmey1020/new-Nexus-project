@@ -28,19 +28,19 @@ export function HeroSection({
     <section id={id} className="section-container py-24 md:py-32">
       <div className="max-w-3xl space-y-8">
         <Reveal>
-          <p className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs uppercase tracking-[0.2em] text-[var(--nexus-accent)]">
+          <p className="inline-flex rounded-full border border-[var(--nexus-border-soft)] bg-[var(--nexus-surface-chip)] px-4 py-1 text-xs uppercase tracking-[0.2em] text-[var(--nexus-accent)]">
             {eyebrow}
           </p>
         </Reveal>
 
         <Reveal delay={0.06}>
-          <h1 className="text-4xl font-semibold leading-tight text-slate-50 md:text-6xl">
+          <h1 className="text-4xl font-semibold leading-tight text-[var(--nexus-text-heading)] md:text-6xl">
             {headline}
           </h1>
         </Reveal>
 
         <Reveal delay={0.12}>
-          <p className="max-w-2xl text-lg leading-relaxed text-slate-300">
+          <p className="max-w-2xl text-lg leading-relaxed text-[var(--nexus-text-muted)]">
             {supportingText}
           </p>
         </Reveal>

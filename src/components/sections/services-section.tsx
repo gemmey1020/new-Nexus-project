@@ -38,8 +38,10 @@ export function ServicesSection({
     <section id={id} className="section-container py-16 md:py-20">
       <Reveal>
         <div className="max-w-2xl space-y-4">
-          <h2 className="text-3xl font-semibold text-slate-50 md:text-4xl">{title}</h2>
-          <p className="text-slate-300">{description}</p>
+          <h2 className="text-3xl font-semibold text-[var(--nexus-text-heading)] md:text-4xl">
+            {title}
+          </h2>
+          <p className="text-[var(--nexus-text-muted)]">{description}</p>
         </div>
       </Reveal>
 
@@ -50,11 +52,13 @@ export function ServicesSection({
           return (
             <Reveal key={service.title} delay={0.05 * index}>
               <GlowCard className="h-full">
-                <div className="mb-5 inline-flex rounded-xl border border-white/10 bg-slate-950/60 p-2 text-[var(--nexus-accent)]">
+                <div className="mb-5 inline-flex rounded-xl border border-[var(--nexus-border-soft)] bg-[var(--nexus-surface-icon)] p-2 text-[var(--nexus-accent)]">
                   <Icon size={20} />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-50">{service.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                <h3 className="text-lg font-semibold text-[var(--nexus-text-heading)]">
+                  {service.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--nexus-text-muted)]">
                   {service.desc}
                 </p>
               </GlowCard>

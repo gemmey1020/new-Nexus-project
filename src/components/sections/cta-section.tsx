@@ -31,13 +31,16 @@ export function CtaSection({
   return (
     <section id={id} className="section-container py-20 md:py-24">
       <Reveal>
-        <div className="overflow-hidden rounded-3xl border border-white/12 bg-slate-900/65 p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] md:p-12">
+        <div
+          className="overflow-hidden rounded-3xl border border-[var(--nexus-border-default)] bg-[var(--nexus-surface-cta)] p-8 md:p-12"
+          style={{ boxShadow: "inset 0 1px 0 var(--nexus-overlay-inset-highlight)" }}
+        >
           <div className="grid gap-10 md:grid-cols-5">
             <div className="space-y-4 md:col-span-3">
-              <h2 className="text-3xl font-semibold text-slate-50 md:text-4xl">
+              <h2 className="text-3xl font-semibold text-[var(--nexus-text-heading)] md:text-4xl">
                 {headline}
               </h2>
-              <p className="text-slate-300">{description}</p>
+              <p className="text-[var(--nexus-text-muted)]">{description}</p>
               <LinkButton
                 href={buttonHref}
                 target="_blank"
@@ -49,10 +52,10 @@ export function CtaSection({
               </LinkButton>
             </div>
 
-            <div className="space-y-4 text-sm text-slate-200 md:col-span-2 md:text-right">
+            <div className="space-y-4 text-sm text-[var(--nexus-text-base)] md:col-span-2 md:text-right">
               <p>{`${emailLabel}: ${email}`}</p>
               {address ? <p>{`${addressLabel}: ${address}`}</p> : null}
-              <p className="text-slate-400">{capacityNote}</p>
+              <p className="text-[var(--nexus-text-subtle)]">{capacityNote}</p>
             </div>
           </div>
         </div>

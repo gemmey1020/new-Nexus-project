@@ -22,17 +22,17 @@ export function SiteHeader({
   ctaAriaLabel,
 }: SiteHeaderProps) {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[var(--nexus-border-soft)] bg-[var(--nexus-surface-header)] backdrop-blur-xl">
       <div className="section-container py-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <a href={homeHref} className="space-y-1">
             <div className="text-sm uppercase tracking-[0.2em] text-[var(--nexus-accent)]">
               {brandName}
             </div>
-            <div className="text-xs text-slate-300">{brandTagline}</div>
+            <div className="text-xs text-[var(--nexus-text-muted)]">{brandTagline}</div>
           </a>
 
-          <nav className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-200">
+          <nav className="flex flex-wrap items-center justify-center gap-4 text-sm text-[var(--nexus-text-base)]">
             {navItems.map((item) => (
               <a
                 key={item.href}

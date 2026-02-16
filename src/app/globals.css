@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
-  --foreground: #e2e8f0;
-  --nexus-overlay-gradient-start: #020617;
-  --nexus-overlay-gradient-middle: #0b1730;
-  --nexus-overlay-gradient-end: #020617;
-  --nexus-overlay-mesh-opacity: 0.48;
-  --nexus-overlay-noise-opacity: 0.05;
+  --background: var(--nexus-bg);
+  --foreground: var(--nexus-text-base);
+  --nexus-overlay-gradient-start: var(--nexus-bg);
+  --nexus-overlay-gradient-middle: var(--nexus-bg);
+  --nexus-overlay-gradient-end: var(--nexus-bg);
+  --nexus-overlay-mesh-opacity: 1;
+  --nexus-overlay-noise-opacity: 0;
 }
 
 @theme inline {
@@ -35,6 +35,7 @@ body {
   min-height: 100vh;
   overflow: clip;
   background-color: var(--nexus-bg);
+  color: var(--nexus-text-base);
 }
 
 .nexus-shell::before {
