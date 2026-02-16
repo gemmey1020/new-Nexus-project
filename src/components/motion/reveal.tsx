@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -18,17 +18,25 @@ export function Reveal({
   delay = 0,
   offsetY = 20,
 }: RevealProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const translateY = prefersReducedMotion ? 0 : offsetY;
+
   return (
     <motion.div
       className={cn(className)}
-      initial={{ opacity: 0, y: offsetY }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{
-        duration: 0.6,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      initial={false}
+      style={translateY ? { y: translateY } : undefined}
+      whileInView={translateY ? { y: 0 } : undefined}
+      viewport={translateY ? { once: true, amount: 0.25 } : undefined}
+      transition={
+        translateY
+          ? {
+              duration: 0.6,
+              delay,
+              ease: [0.22, 1, 0.36, 1],
+            }
+          : undefined
+      }
     >
       {children}
     </motion.div>
