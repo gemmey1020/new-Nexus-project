@@ -77,3 +77,46 @@ Rule: Codex must append a new entry after every completed step.
   - Capture proof assets (S1–S5, V1–V2, Lighthouse or not measured) using Gemini on the running local route.
 
 ---
+
+---
+
+- Timestamp: 2026-02-16T11:48:31+02:00
+- Step: NEXUS STEP 5 — AUDIT & QUALITY GATES (visual bug remediation)
+
+- Summary (1–3 bullets)
+  - Fixed reveal to fail-open (no opacity-hidden critical content), keeping transform-only motion with reduced-motion support.
+  - Hardened dark first paint and migrated UI color decisions to config-backed tokens (`site.config.ts`) wired through CSS variables.
+  - Centralized section IDs/anchors in config and verified client boundary + lint/build gates.
+
+- Files changed (high level)
+  - `src/config/site.config.ts`
+  - `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`
+  - `src/components/motion/reveal.tsx`
+  - `src/components/sections/*`
+  - `src/components/layout/*`
+  - `src/components/ui/button.tsx`, `src/components/ui/glow-card.tsx`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm dev --port 3100`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000/12000 --window-size=<...> --screenshot=<...> http://localhost:3100[/#section]`
+  - `google-chrome --headless --disable-gpu --virtual-time-budget=8000 --dump-dom http://localhost:3100 > /tmp/step5-phaseA-dom.html`
+  - `rg -n '^"use client"' src`
+  - `rg -n --glob 'src/**' -e '#[0-9A-Fa-f]{3,8}|rgb\(|hsl\(|text-slate-|bg-slate-|border-white|hello@|\+?\d{7,}'`
+  - `pnpm lint`
+  - `pnpm build`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Hash-route headless captures (`/#services`, `/#testimonials`, `/#trust`, `/#contact`) intermittently frame mostly dark viewport regions in Chrome headless; hero/home captures and DOM checks confirm readability and fail-open visibility.
+
+- Next step
+  - Gemini proof run for S1–S5 and V1–V2 using the generated screenshot/video checklist.
+
