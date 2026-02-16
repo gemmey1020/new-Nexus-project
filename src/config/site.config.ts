@@ -51,15 +51,15 @@ export type HomeSectionKey = Exclude<keyof SectionIds, "home">;
 
 export type NavItem =
   | {
-      label: string;
-      type: "page";
-      page: PageKey;
-    }
+    label: string;
+    type: "page";
+    page: PageKey;
+  }
   | {
-      label: string;
-      type: "homeSection";
-      section: HomeSectionKey;
-    };
+    label: string;
+    type: "homeSection";
+    section: HomeSectionKey;
+  };
 
 export type ThemeTextTokens = {
   base: string;
@@ -270,7 +270,7 @@ export const siteConfig: SiteConfig = {
     },
   },
   contact: {
-    whatsappNumber: "15551234567",
+    whatsappNumber: "+201157828998",
     whatsappLabel: "Open WhatsApp to discuss template customization",
     email: "hello@omeganexus.dev",
     emailLabel: "Email",

@@ -185,7 +185,7 @@ function main() {
   const driftPatterns = [
     { name: "hex color literal", regex: /#[0-9A-Fa-f]{3,8}/g },
     { name: "phone-like pattern", regex: /\+?\d{7,}/g },
-    { name: "email pattern", regex: /\S+@\S+\.\S+/g },
+    { name: "email pattern", regex: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
     { name: "text-slate class", regex: /text-slate-/g },
     { name: "bg-slate class", regex: /bg-slate-/g },
     { name: "border-white class", regex: /border-white/g },
