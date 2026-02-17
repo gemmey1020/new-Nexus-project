@@ -597,3 +597,51 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 15 can add a CI summary artifact that stores JSON contract snapshots for release audits.
+
+---
+
+- Timestamp: 2026-02-17T09:54:41+02:00
+- Step: NEXUS STEP 15 — CI JSON SNAPSHOT ARTIFACT (v1.5)
+
+- Summary (1–3 bullets)
+  - Added deterministic snapshot generator `scripts/nexus-json-snapshot.js` that runs preset dry-run JSON cases (`saas`, `clinic`, `agency`, `__missing__`), validates single-line JSON output, and emits one-line snapshot JSON.
+  - Added `nexus:json-snapshot` package script and extended CI workflow to generate `nexus-json-snapshot.json` and upload it as `nexus-json-snapshot` artifact.
+  - Preserved strict scope: no `src/` edits and no dependency/lockfile changes.
+
+- Files changed (high level)
+  - `scripts/nexus-json-snapshot.js`
+  - `package.json`
+  - `.github/workflows/nexus-json-contract.yml`
+  - `ops/PLAN_STEP_15_CI_JSON_SNAPSHOT_ARTIFACT.md`
+  - `ops/AUDIT_STEP_15_CI_JSON_SNAPSHOT_ARTIFACT.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git status --short`
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:json-contract`
+  - `node scripts/nexus-json-snapshot.js > /tmp/nexus-step15-snapshot.json`
+  - `node -e "const fs=require('fs');const s=fs.readFileSync('/tmp/nexus-step15-snapshot.json','utf8');const lines=s.split(/\r?\n/).filter(Boolean); if(lines.length!==1) process.exit(2); JSON.parse(lines[0]); console.log('SNAPSHOT_JSON_ONE_LINE_OK');"`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `date -Iseconds`
+  - `git add scripts/nexus-json-snapshot.js package.json .github/workflows/nexus-json-contract.yml ops/PLAN_STEP_15_CI_JSON_SNAPSHOT_ARTIFACT.md ops/AUDIT_STEP_15_CI_JSON_SNAPSHOT_ARTIFACT.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 15 — CI JSON SNAPSHOT ARTIFACT (v1.5)"`
+  - `git status --short`
+  - `git show --name-only --pretty=format: HEAD`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Snapshot generator is intentionally silent on stdout except for the final JSON line, so any failure diagnostics are sent to stderr only.
+
+- Next step
+  - Step 16 can add schema pinning (golden snapshot diff) for stricter release-to-release contract governance.

@@ -40,3 +40,13 @@ jobs:
 
       - name: JSON contract gate
         run: pnpm nexus:json-contract
+
+      - name: Generate JSON snapshot
+        run: node scripts/nexus-json-snapshot.js > nexus-json-snapshot.json
+
+      - name: Upload JSON snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-json-snapshot
+          path: nexus-json-snapshot.json
+          if-no-files-found: error
