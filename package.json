@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "nexus:validate": "node scripts/nexus-validate.js",
-    "nexus:preset": "node scripts/nexus-apply-preset.js"
+    "nexus:preset": "node scripts/nexus-apply-preset.js",
+    "nexus:json-contract": "node scripts/nexus-json-contract.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

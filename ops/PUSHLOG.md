@@ -552,3 +552,48 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 14 can introduce CI matrix checks that assert JSON schema for all presets and fail on unexpected key drift.
+
+---
+
+- Timestamp: 2026-02-17T07:25:27+02:00
+- Step: NEXUS STEP 14 — JSON CONTRACT GATE + CI MATRIX HOOK (v1.4)
+
+- Summary (1–3 bullets)
+  - Added deterministic contract runner `scripts/nexus-json-contract.js` that validates success payloads for `saas|clinic|agency` and error payload for missing preset.
+  - Added `nexus:json-contract` package script and lightweight GitHub Actions workflow to enforce lint/build/validate/JSON contract on `main` pushes and PRs.
+  - Kept strict no-runtime drift: no `src/` edits and no dependency/lockfile changes.
+
+- Files changed (high level)
+  - `scripts/nexus-json-contract.js`
+  - `package.json`
+  - `.github/workflows/nexus-json-contract.yml`
+  - `ops/PLAN_STEP_14_JSON_CONTRACT_GATE.md`
+  - `ops/AUDIT_STEP_14_JSON_CONTRACT_GATE.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git status --short`
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:json-contract`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `git add scripts/nexus-json-contract.js package.json ops/PLAN_STEP_14_JSON_CONTRACT_GATE.md ops/AUDIT_STEP_14_JSON_CONTRACT_GATE.md ops/PUSHLOG.md .github/workflows/nexus-json-contract.yml`
+  - `git commit -m "NEXUS STEP 14 — JSON CONTRACT GATE (v1.4)"`
+  - `git status --short`
+  - `git show --name-only --pretty=format: HEAD`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Contract runner intentionally enforces strict key order and disallows unexpected success keys to catch schema drift early.
+
+- Next step
+  - Step 15 can add a CI summary artifact that stores JSON contract snapshots for release audits.
