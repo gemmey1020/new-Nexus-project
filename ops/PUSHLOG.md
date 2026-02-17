@@ -697,3 +697,53 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 17 can add optional approved golden refresh workflow with explicit manual trigger + reviewer approval guard.
+
+---
+
+- Timestamp: 2026-02-17T11:28:05+02:00
+- Step: NEXUS STEP 17 — APPROVED GOLDEN REFRESH WORKFLOW (v1.7)
+
+- Summary (1–3 bullets)
+  - Added confirmation-gated local refresh script `scripts/nexus-json-snapshot-refresh-golden.js` that refuses writes by default and requires explicit confirmation before updating the pinned golden snapshot.
+  - Added manual GitHub workflow `.github/workflows/nexus-golden-refresh.yml` (`workflow_dispatch`) with approval guard (`environment: golden-refresh`) and PR automation for golden updates.
+  - Preserved strict scope and drift policy: no `src/` edits, no dependency changes, and verify gates pass before/after refresh.
+
+- Files changed (high level)
+  - `scripts/nexus-json-snapshot-refresh-golden.js`
+  - `.github/workflows/nexus-golden-refresh.yml`
+  - `package.json`
+  - `ops/PLAN_STEP_17_APPROVED_GOLDEN_REFRESH_WORKFLOW.md`
+  - `ops/AUDIT_STEP_17_APPROVED_GOLDEN_REFRESH_WORKFLOW.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git status --short`
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:json-contract`
+  - `pnpm nexus:json-snapshot-verify`
+  - `node scripts/nexus-json-snapshot-refresh-golden.js` (expected fail safety check)
+  - `NEXUS_GOLDEN_REFRESH=1 node scripts/nexus-json-snapshot-refresh-golden.js`
+  - `pnpm nexus:json-snapshot-verify`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `date -Iseconds`
+  - `git add scripts/nexus-json-snapshot-refresh-golden.js .github/workflows/nexus-golden-refresh.yml package.json ops/PLAN_STEP_17_APPROVED_GOLDEN_REFRESH_WORKFLOW.md ops/AUDIT_STEP_17_APPROVED_GOLDEN_REFRESH_WORKFLOW.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 17 — APPROVED GOLDEN REFRESH WORKFLOW (v1.7)"`
+  - `git status --short`
+  - `git show --name-only --pretty=format: HEAD`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Manual refresh workflow enforces explicit confirmation token plus environment guard and limits PR changes to `ops/golden/nexus-json-snapshot.golden.json`.
+
+- Next step
+  - Step 18 can add branch protection checks to require successful `nexus-json-contract` and `nexus-golden-refresh` PR review before merge.
