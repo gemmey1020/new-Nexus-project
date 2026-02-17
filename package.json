@@ -10,7 +10,8 @@
     "nexus:validate": "node scripts/nexus-validate.js",
     "nexus:preset": "node scripts/nexus-apply-preset.js",
     "nexus:json-contract": "node scripts/nexus-json-contract.js",
-    "nexus:json-snapshot": "node scripts/nexus-json-snapshot.js"
+    "nexus:json-snapshot": "node scripts/nexus-json-snapshot.js",
+    "nexus:json-snapshot-verify": "node scripts/nexus-json-snapshot-verify.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

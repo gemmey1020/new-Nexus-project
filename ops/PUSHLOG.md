@@ -645,3 +645,55 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 16 can add schema pinning (golden snapshot diff) for stricter release-to-release contract governance.
+
+---
+
+- Timestamp: 2026-02-17T10:36:13+02:00
+- Step: NEXUS STEP 16 — GOLDEN SNAPSHOT VERIFY GATE (v1.6)
+
+- Summary (1–3 bullets)
+  - Pinned golden snapshot at `ops/golden/nexus-json-snapshot.golden.json` using direct Node snapshot generation.
+  - Added verify gate script `scripts/nexus-json-snapshot-verify.js` that compares fresh snapshot against the pinned golden snapshot using exact single-line drift detection.
+  - Extended CI workflow with a post-artifact verification step and added local script `nexus:json-snapshot-verify`.
+
+- Files changed (high level)
+  - `scripts/nexus-json-snapshot-verify.js`
+  - `ops/golden/nexus-json-snapshot.golden.json`
+  - `package.json`
+  - `.github/workflows/nexus-json-contract.yml`
+  - `ops/PLAN_STEP_16_GOLDEN_SNAPSHOT_VERIFY_GATE.md`
+  - `ops/AUDIT_STEP_16_GOLDEN_SNAPSHOT_VERIFY_GATE.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git status --short`
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:json-contract`
+  - `pnpm nexus:json-snapshot`
+  - `node scripts/nexus-json-snapshot.js > /tmp/nexus-step16-snapshot.json`
+  - `node -e "const fs=require('fs');const s=fs.readFileSync('/tmp/nexus-step16-snapshot.json','utf8');const lines=s.split(/\r?\n/).filter(Boolean); if(lines.length!==1) process.exit(2); JSON.parse(lines[0]); console.log('SNAPSHOT_JSON_ONE_LINE_OK');"`
+  - `node scripts/nexus-json-snapshot.js > ops/golden/nexus-json-snapshot.golden.json`
+  - `pnpm nexus:json-snapshot-verify`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `date -Iseconds`
+  - `git add scripts/nexus-json-snapshot-verify.js ops/golden/nexus-json-snapshot.golden.json package.json .github/workflows/nexus-json-contract.yml ops/PLAN_STEP_16_GOLDEN_SNAPSHOT_VERIFY_GATE.md ops/AUDIT_STEP_16_GOLDEN_SNAPSHOT_VERIFY_GATE.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 16 — GOLDEN SNAPSHOT VERIFY GATE (v1.6)"`
+  - `git status --short`
+  - `git show --name-only --pretty=format: HEAD`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Verify gate compares raw single JSON lines for strict drift pinning and uses parsed JSON only for mismatch diagnostics.
+
+- Next step
+  - Step 17 can add optional approved golden refresh workflow with explicit manual trigger + reviewer approval guard.

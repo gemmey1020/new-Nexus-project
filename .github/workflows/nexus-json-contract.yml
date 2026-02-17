@@ -50,3 +50,6 @@ jobs:
           name: nexus-json-snapshot
           path: nexus-json-snapshot.json
           if-no-files-found: error
+
+      - name: Verify golden JSON snapshot
+        run: pnpm nexus:json-snapshot-verify
