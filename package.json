@@ -13,7 +13,8 @@
     "nexus:json-snapshot": "node scripts/nexus-json-snapshot.js",
     "nexus:json-snapshot-verify": "node scripts/nexus-json-snapshot-verify.js",
     "nexus:json-snapshot-refresh-golden": "node scripts/nexus-json-snapshot-refresh-golden.js",
-    "nexus:golden-policy-check": "node scripts/nexus-golden-policy-check.js"
+    "nexus:golden-policy-check": "node scripts/nexus-golden-policy-check.js",
+    "nexus:golden-policy-selftest": "node scripts/nexus-golden-policy-selftest.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

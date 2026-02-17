@@ -795,3 +795,50 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 19 can add an integration test harness that simulates PR payloads to unit-check policy-check pass/fail branches offline.
+
+---
+
+- Timestamp: 2026-02-17T13:22:35+02:00
+- Step: NEXUS STEP 19 — GOLDEN POLICY SELFTEST (v1.9)
+
+- Summary (1–3 bullets)
+  - Added offline selftest harness `scripts/nexus-golden-policy-selftest.js` to validate strict stdout/stderr contracts of the Step 18 golden policy checker without network calls.
+  - Covered deterministic pre-network branches: non-PR pass, PR missing token, PR missing event path, PR invalid JSON payload, and PR missing required fields.
+  - Preserved strict scope: no runtime `src/` edits, no dependency/lockfile changes, and no workflow changes.
+
+- Files changed (high level)
+  - `scripts/nexus-golden-policy-selftest.js`
+  - `package.json`
+  - `ops/PLAN_STEP_19_GOLDEN_POLICY_SELFTEST_HARNESS.md`
+  - `ops/AUDIT_STEP_19_GOLDEN_POLICY_SELFTEST_HARNESS.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git status --short`
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:json-contract`
+  - `pnpm nexus:json-snapshot-verify`
+  - `pnpm nexus:golden-policy-selftest`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `date -Iseconds`
+  - `git add scripts/nexus-golden-policy-selftest.js package.json ops/PLAN_STEP_19_GOLDEN_POLICY_SELFTEST_HARNESS.md ops/AUDIT_STEP_19_GOLDEN_POLICY_SELFTEST_HARNESS.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 19 — GOLDEN POLICY SELFTEST (v1.9)"`
+  - `git status --short`
+  - `git show --name-only --pretty=format: HEAD`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - Selftest intentionally excludes API-hit branches to remain fully offline and deterministic.
+
+- Next step
+  - Step 20 can add CI execution of the selftest harness on pull_request/push for policy regression coverage.
