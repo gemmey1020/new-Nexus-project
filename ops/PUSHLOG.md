@@ -747,3 +747,51 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 18 can add branch protection checks to require successful `nexus-json-contract` and `nexus-golden-refresh` PR review before merge.
+
+---
+
+- Timestamp: 2026-02-17T12:48:26+02:00
+- Step: NEXUS STEP 18 — GOLDEN POLICY CHECK (v1.8)
+
+- Summary (1–3 bullets)
+  - Added PR-only golden governance script `scripts/nexus-golden-policy-check.js` to enforce approved golden snapshot change policy using GitHub API PR file inspection.
+  - Extended `nexus-json-contract` workflow with a final PR-gated `Golden policy check` step that runs with `GITHUB_TOKEN`.
+  - Preserved strict non-runtime scope: no `src/` edits and no dependency/lockfile changes.
+
+- Files changed (high level)
+  - `scripts/nexus-golden-policy-check.js`
+  - `package.json`
+  - `.github/workflows/nexus-json-contract.yml`
+  - `ops/PLAN_STEP_18_GOLDEN_CHANGE_POLICY_CHECK.md`
+  - `ops/AUDIT_STEP_18_GOLDEN_CHANGE_POLICY_CHECK.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `git status --short`
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:json-contract`
+  - `pnpm nexus:json-snapshot-verify`
+  - `node scripts/nexus-golden-policy-check.js`
+  - `git status --short src/config/site.config.ts`
+  - `git diff --name-only`
+  - `date -Iseconds`
+  - `git add scripts/nexus-golden-policy-check.js package.json .github/workflows/nexus-json-contract.yml ops/PLAN_STEP_18_GOLDEN_CHANGE_POLICY_CHECK.md ops/AUDIT_STEP_18_GOLDEN_CHANGE_POLICY_CHECK.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 18 — GOLDEN POLICY CHECK (v1.8)"`
+  - `git status --short`
+  - `git show --name-only --pretty=format: HEAD`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - In PR context, golden-file changes now require branch prefix `chore/golden-refresh-` and exclusive file scope to `ops/golden/nexus-json-snapshot.golden.json`.
+
+- Next step
+  - Step 19 can add an integration test harness that simulates PR payloads to unit-check policy-check pass/fail branches offline.

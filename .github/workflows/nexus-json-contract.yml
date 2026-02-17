@@ -53,3 +53,9 @@ jobs:
 
       - name: Verify golden JSON snapshot
         run: pnpm nexus:json-snapshot-verify
+
+      - name: Golden policy check
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm nexus:golden-policy-check
