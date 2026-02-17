@@ -1,6 +1,6 @@
-# AUDIT — NEXUS STEP 13 PRESET DRY-RUN JSON (v1.3)
+# AUDIT — NEXUS STEP 13.1 DRY-RUN JSON OUTPUT PATCH (v1.3.1)
 
-- Timestamp: 2026-02-16T21:03:23+02:00
+- Timestamp: 2026-02-17T07:00:02+02:00
 
 ## Command Order + Evidence
 
@@ -22,14 +22,14 @@ Result: PASS (exit 0)
 ▲ Next.js 16.1.6 (Turbopack)
 
   Creating an optimized production build ...
-✓ Compiled successfully in 6.0s
+✓ Compiled successfully in 7.0s
   Running TypeScript ...
   Collecting page data using 11 workers ...
   Generating static pages using 11 workers (0/5) ...
   Generating static pages using 11 workers (1/5)
   Generating static pages using 11 workers (2/5)
   Generating static pages using 11 workers (3/5)
-✓ Generating static pages using 11 workers (5/5) in 718.0ms
+✓ Generating static pages using 11 workers (5/5) in 986.9ms
   Finalizing page optimization ...
 
 Route (app)
@@ -102,12 +102,12 @@ Result: PASS (exit 0)
 <empty output>
 ```
 
-Result: PASS (dry-run JSON remained zero-touch)
+Result: PASS (zero-touch confirmed)
 
-8. JSON parse + single-line proof
+8. JSON parse + single-line proof (node direct)
 
 Command:
-- `pnpm nexus:preset saas --dry-run --json > /tmp/nexus-step13.json`
+- `node scripts/nexus-apply-preset.js saas --dry-run --json > /tmp/nexus-step13.json`
 - `node -e "const fs=require('fs');const s=fs.readFileSync('/tmp/nexus-step13.json','utf8');JSON.parse(s); if (s.split('\\n').filter(Boolean).length!==1) process.exit(2);"`
 
 Output:
@@ -116,7 +116,7 @@ Output:
 JSON_PARSE_ONE_LINE_OK
 ```
 
-Result: PASS (valid JSON and exactly one non-empty line)
+Result: PASS
 
 9. `git diff --name-only`
 
@@ -124,8 +124,10 @@ Result: PASS (valid JSON and exactly one non-empty line)
 scripts/nexus-apply-preset.js
 ```
 
-Result: PASS (scope constrained to allowed script before staging docs)
+Result: PASS (only scoped code file changed before staging docs)
 
 ## Scope Integrity
 - No changes under `src/`.
-- No dependency or package script changes.
+- No dependency/package changes.
+- `writeJsonLine` no longer truncates stdout.
+- `error` is no longer emitted for validator non-zero exits.

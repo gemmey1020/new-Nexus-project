@@ -507,3 +507,48 @@ Rule: Codex must append a new entry after every completed step.
 
 - Next step
   - Step 14 can add optional `--json-pretty` for human inspection while keeping current one-line JSON as CI default.
+
+---
+
+- Timestamp: 2026-02-17T07:00:02+02:00
+- Step: NEXUS STEP 13.1 — DRY-RUN JSON OUTPUT PATCH (v1.3.1)
+
+- Summary (1–3 bullets)
+  - Removed stdout truncation/write hack from JSON emitter and restored plain JSON line writing via `process.stdout.write` only.
+  - Tightened JSON `error` semantics: now emitted only for preset missing/invalid, validator spawn error, or validator signal termination (not for validator non-zero validation failures).
+  - Updated Step 13 PLAN/AUDIT proof flow to use direct Node invocation for JSON redirect/parse single-line validation.
+
+- Files changed (high level)
+  - `scripts/nexus-apply-preset.js`
+  - `ops/PLAN_STEP_13_PRESET_DRY_RUN_JSON.md`
+  - `ops/AUDIT_STEP_13_PRESET_DRY_RUN_JSON.md`
+  - `ops/PUSHLOG.md`
+
+- Commands run
+  - `pnpm lint`
+  - `pnpm build`
+  - `pnpm nexus:validate`
+  - `pnpm nexus:preset saas --dry-run --json`
+  - `pnpm nexus:preset clinic --dry-run --json`
+  - `pnpm nexus:preset agency --dry-run --json`
+  - `git status --short src/config/site.config.ts`
+  - `node scripts/nexus-apply-preset.js saas --dry-run --json > /tmp/nexus-step13.json`
+  - `node -e "const fs=require('fs');const s=fs.readFileSync('/tmp/nexus-step13.json','utf8');JSON.parse(s); if (s.split('\\n').filter(Boolean).length!==1) process.exit(2);"`
+  - `git diff --name-only`
+  - `git add scripts/nexus-apply-preset.js ops/PLAN_STEP_13_PRESET_DRY_RUN_JSON.md ops/AUDIT_STEP_13_PRESET_DRY_RUN_JSON.md ops/PUSHLOG.md`
+  - `git commit -m "NEXUS STEP 13.1 — DRY-RUN JSON OUTPUT PATCH (v1.3.1)"`
+  - `git status --short`
+
+- Dependencies added/changed
+  - none
+
+- Artifacts produced:
+  - PLAN: yes
+  - Verification Checklist: yes
+  - PROOF_HANDOFF: yes
+
+- Risks / Notes
+  - `pnpm nexus:preset ... --dry-run --json` still includes pnpm wrapper lines on terminal stdout; CI parse proof is now standardized on direct Node invocation redirect.
+
+- Next step
+  - Step 14 can introduce CI matrix checks that assert JSON schema for all presets and fail on unexpected key drift.

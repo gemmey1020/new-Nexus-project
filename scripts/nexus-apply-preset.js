@@ -146,20 +146,8 @@ function buildJsonPayload({
   return payload;
 }
 
-function writeJsonLine(payload, overwriteIfPossible = false) {
-  const jsonLine = `${JSON.stringify(payload)}\n`;
-
-  if (overwriteIfPossible) {
-    try {
-      fs.ftruncateSync(1, 0);
-      fs.writeSync(1, jsonLine, 0, "utf8");
-      return;
-    } catch {
-      // If stdout is a pipe/tty and cannot be truncated, fall back safely.
-    }
-  }
-
-  process.stdout.write(jsonLine);
+function writeJsonLine(payload) {
+  process.stdout.write(`${JSON.stringify(payload)}\n`);
 }
 
 const parsedArgs = parseCliArguments(cliArgs);
@@ -197,7 +185,7 @@ if (!isPresetValid) {
       validationOk: false,
       errorMessage: "Preset not found",
     });
-    writeJsonLine(payload, true);
+    writeJsonLine(payload);
     process.exit(1);
   }
 
@@ -234,7 +222,7 @@ try {
         validationOk: false,
         errorMessage: "Preset not found",
       });
-      writeJsonLine(payload, true);
+      writeJsonLine(payload);
       process.exit(1);
     }
 
@@ -264,9 +252,6 @@ try {
     } else {
       validationExitCode = typeof validation.status === "number" ? validation.status : 1;
       validationOk = validationExitCode === 0;
-      if (!validationOk) {
-        errorMessage = "Validation failed";
-      }
     }
 
     const payload = buildJsonPayload({
@@ -279,7 +264,7 @@ try {
       errorMessage,
     });
 
-    writeJsonLine(payload, true);
+    writeJsonLine(payload);
     process.exit(validationOk ? 0 : 1);
   }
 
